@@ -1,0 +1,34 @@
+@import '../../assets/colors.css';
+
+[data-plainii-element='carousel'] {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+[data-plainii-element='carousel'][data-plainii-carousel-size='card'] > * {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: clamp(280px, 29vw, 420px) !important;
+  min-width: clamp(280px, 29vw, 420px) !important;
+  margin: 0 !important;
+}
+
+[data-plainii-element='carousel'][data-plainii-carousel-size='full'] > * {
+  display: block !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 700px) {
+  [data-plainii-element='carousel'][data-plainii-carousel-size='card'] > * {
+    width: 78vw !important;
+    min-width: 78vw !important;
+  }
+}

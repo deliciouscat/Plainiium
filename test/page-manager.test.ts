@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ExtractedYouTubePart } from '../client/extractor/types';
 import type { ExtensionViewState } from '../client/store/app-store';
-import { YouTubeFrameLayout } from '../client/ui/youtube-frame-layout';
+import { PageManager } from '../client/ui/pages/page-manager';
 
 function extractedPart(
   key: ExtractedYouTubePart['key'],
@@ -17,17 +17,17 @@ function interactiveLayout(initial?: Partial<ExtensionViewState>) {
     watchRecommendationSource: 'plainii',
     ...initial,
   };
-  const layout = new YouTubeFrameLayout({
+  const pages = new PageManager({
     getViewState: () => view,
     onViewStateChange: (patch) => {
       view = { ...view, ...patch };
-      layout.applyViewState(view);
+      pages.applyViewState(view);
     },
   });
-  return { layout, getView: () => view };
+  return { pages, getView: () => view };
 }
 
-describe('YouTubeFrameLayout', () => {
+describe('PageManager', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
   });
@@ -37,11 +37,18 @@ describe('YouTubeFrameLayout', () => {
       <main><div id="before"></div><div id="feed"></div><div id="after"></div></main>
     `;
     const feed = document.querySelector<HTMLElement>('#feed')!;
-    const layout = new YouTubeFrameLayout();
+    const pages = new PageManager({
+      getViewState: () => ({
+        homeDrawer: null,
+        watchCommentsOpen: false,
+        watchRecommendationSource: 'plainii',
+      }),
+      onViewStateChange: () => undefined,
+    });
 
-    layout.reconcile({ homeFeed: extractedPart('homeFeed', feed) });
+    pages.reconcile({ homeFeed: extractedPart('homeFeed', feed) });
 
-    const mounted = layout.getMountedParts()[0]!;
+    const mounted = pages.getMountedParts()[0]!;
     expect(mounted.sourceElement).toBe(feed);
     expect(mounted.nativeSlotElement.contains(feed)).toBe(true);
     expect(mounted.nativeSlotElement.hidden).toBe(true);
@@ -52,13 +59,13 @@ describe('YouTubeFrameLayout', () => {
   it('is idempotent when the same extracted node is reconciled repeatedly', () => {
     document.body.innerHTML = '<main><div id="feed"></div></main>';
     const feed = document.querySelector<HTMLElement>('#feed')!;
-    const layout = new YouTubeFrameLayout();
+    const { pages } = interactiveLayout();
     const part = extractedPart('homeFeed', feed);
 
-    layout.reconcile({ homeFeed: part });
-    layout.reconcile({ homeFeed: part });
+    pages.reconcile({ homeFeed: part });
+    pages.reconcile({ homeFeed: part });
 
-    expect(layout.getMountedParts()).toHaveLength(1);
+    expect(pages.getMountedParts()).toHaveLength(1);
     expect(document.querySelectorAll('[data-ycr-frame]')).toHaveLength(1);
   });
 
@@ -67,10 +74,10 @@ describe('YouTubeFrameLayout', () => {
       <main><div id="before"></div><div id="feed"></div><div id="after"></div></main>
     `;
     const feed = document.querySelector<HTMLElement>('#feed')!;
-    const layout = new YouTubeFrameLayout();
+    const { pages } = interactiveLayout();
 
-    layout.reconcile({ homeFeed: extractedPart('homeFeed', feed) });
-    layout.restoreAll();
+    pages.reconcile({ homeFeed: extractedPart('homeFeed', feed) });
+    pages.restoreAll();
 
     const childIds = [...document.querySelector('main')!.children].map((node) => node.id);
     expect(childIds).toEqual(['before', 'feed', 'after']);
@@ -84,15 +91,15 @@ describe('YouTubeFrameLayout', () => {
     `;
     const feed = document.querySelector<HTMLElement>('#feed')!;
     const related = document.querySelector<HTMLElement>('#related')!;
-    const layout = new YouTubeFrameLayout();
+    const { pages } = interactiveLayout();
 
-    layout.reconcile({ homeFeed: extractedPart('homeFeed', feed) });
-    layout.reconcile({
+    pages.reconcile({ homeFeed: extractedPart('homeFeed', feed) });
+    pages.reconcile({
       watchRecommendations: extractedPart('watchRecommendations', related),
     });
 
     expect(feed.parentElement?.tagName).toBe('MAIN');
-    expect(layout.getMountedParts().map((part) => part.key)).toEqual([
+    expect(pages.getMountedParts().map((part) => part.key)).toEqual([
       'watchRecommendations',
     ]);
   });
@@ -113,9 +120,9 @@ describe('YouTubeFrameLayout', () => {
       document.querySelector<HTMLElement>('#video-2')!,
     ];
     const shorts = [document.querySelector<HTMLElement>('#shorts')!];
-    const { layout, getView } = interactiveLayout();
+    const { pages, getView } = interactiveLayout();
 
-    layout.reconcile({
+    pages.reconcile({
       homeFeed: {
         ...extractedPart('homeFeed', feed),
         groups: { recommendations, shorts },
@@ -123,22 +130,26 @@ describe('YouTubeFrameLayout', () => {
     });
 
     expect(
-      document.querySelector('[data-ycr-native-row="recommendations"]')?.children,
+      document.querySelector('[data-plainii-carousel-size="card"]')?.children,
     ).toHaveLength(2);
-    expect(document.querySelector('[data-ycr-native-row="shorts"]')?.children).toHaveLength(
+    expect(document.querySelector('[data-plainii-carousel-size="full"]')?.children).toHaveLength(
       1,
     );
 
     document
-      .querySelector<HTMLButtonElement>('[data-ycr-value="recommendations"]')!
+      .querySelector<HTMLButtonElement>(
+        '[data-plainii-drop-up-trigger="recommendations"]',
+      )!
       .click();
     expect(getView().homeDrawer).toBe('recommendations');
     expect(
-      document.querySelector<HTMLElement>('[data-ycr-home-panel="recommendations"]')
+      document.querySelector<HTMLElement>(
+        '[data-plainii-drop-up-panel="recommendations"]',
+      )
         ?.hidden,
     ).toBe(false);
 
-    layout.restoreAll();
+    pages.restoreAll();
     expect([...feed.querySelector('#contents')!.children].map((node) => node.id)).toEqual([
       'video-1',
       'video-2',
@@ -149,12 +160,12 @@ describe('YouTubeFrameLayout', () => {
   it('defaults to Plainii and switches the original recommendations by node identity', () => {
     document.body.innerHTML = '<aside><div id="related"></div></aside>';
     const related = document.querySelector<HTMLElement>('#related')!;
-    const { layout, getView } = interactiveLayout();
+    const { pages, getView } = interactiveLayout();
 
-    layout.reconcile({
+    pages.reconcile({
       watchRecommendations: extractedPart('watchRecommendations', related),
     });
-    const mounted = layout.getMountedParts()[0]!;
+    const mounted = pages.getMountedParts()[0]!;
 
     expect(getView().watchRecommendationSource).toBe('plainii');
     expect(mounted.nativeSlotElement.hidden).toBe(true);
@@ -179,11 +190,11 @@ describe('YouTubeFrameLayout', () => {
   it('opens the original comments as a dropdown', () => {
     document.body.innerHTML = '<main><ytd-comments id="comments"></ytd-comments></main>';
     const comments = document.querySelector<HTMLElement>('#comments')!;
-    const { layout, getView } = interactiveLayout();
+    const { pages, getView } = interactiveLayout();
 
-    layout.reconcile({ watchComments: extractedPart('watchComments', comments) });
-    const mounted = layout.getMountedParts()[0]!;
-    document.querySelector<HTMLButtonElement>('[data-ycr-action="comments"]')!.click();
+    pages.reconcile({ watchComments: extractedPart('watchComments', comments) });
+    const mounted = pages.getMountedParts()[0]!;
+    document.querySelector<HTMLButtonElement>('[data-plainii-comments-trigger]')!.click();
 
     expect(getView().watchCommentsOpen).toBe(true);
     expect(mounted.nativeSlotElement.hidden).toBe(false);

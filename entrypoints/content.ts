@@ -1,9 +1,13 @@
 import { YouTubeDomExtractor } from '../client/extractor/youtube-dom-extractor';
 import { YouTubeNavigationObserver } from '../client/extractor/youtube-navigation-observer';
 import { appStore } from '../client/store/app-store';
-import { YouTubeFrameLayout } from '../client/ui/youtube-frame-layout';
-import '../client/ui/youtube-frame.css';
-import '../client/ui/components/recommendation-source-toggle.css';
+import { PageManager } from '../client/ui/pages/page-manager';
+import '../client/ui/elements/carousel/carousel.css';
+import '../client/ui/elements/dropUp/drop-up.css';
+import '../client/ui/elements/placeholder/placeholder.css';
+import '../client/ui/elements/toggle/recommendation-source-toggle.css';
+import '../client/ui/pages/main-page/main-page.css';
+import '../client/ui/pages/video-page/video-page.css';
 
 export default defineContentScript({
   matches: ['*://www.youtube.com/*'],
@@ -13,24 +17,24 @@ export default defineContentScript({
     await appStore.loadSettings();
 
     const extractor = new YouTubeDomExtractor();
-    const layout = new YouTubeFrameLayout({
+    const pages = new PageManager({
       getViewState: () => appStore.getState().view,
       onViewStateChange: (patch) => appStore.updateView(patch),
     });
     const unsubscribeStore = appStore.subscribe((state) => {
-      layout.applyViewState(state.view);
+      pages.applyViewState(state.view);
     });
 
     const reconcile = () => {
       if (!appStore.getState().settings.enabled) {
-        layout.restoreAll();
+        pages.restoreAll();
         appStore.clearExtraction();
         return;
       }
 
       const extraction = extractor.extract();
       appStore.setExtraction(extraction);
-      layout.reconcile(extraction.parts);
+      pages.reconcile(extraction.parts);
     };
 
     const observer = new YouTubeNavigationObserver(reconcile);
@@ -49,7 +53,7 @@ export default defineContentScript({
     ctx.onInvalidated(() => {
       browser.storage.onChanged.removeListener(syncSettings);
       observer.stop();
-      layout.restoreAll();
+      pages.restoreAll();
       appStore.clearExtraction();
       unsubscribeStore();
     });
