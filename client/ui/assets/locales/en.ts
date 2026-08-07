@@ -16,18 +16,9 @@ export const en = {
       title: 'Recommended videos slot',
       description: 'Plainii recommended videos will appear here.',
     },
-    watchComments: {
-      eyebrow: 'COMMENTS',
-      title: 'Comments slot',
-      description: 'Plainii comments will appear here.',
-    },
     home: {
       recommendations: 'YouTube recommendations',
       shorts: 'YouTube Shorts',
-    },
-    comments: {
-      open: 'Show original YouTube comments',
-      close: 'Hide original YouTube comments',
     },
   },
   recommendationSource: {
@@ -37,10 +28,16 @@ export const en = {
   },
   popup: {
     loading: 'Loading settings…',
+    missingClerkConfiguration: 'Missing Clerk configuration. Copy .env.example to .env.',
     brand: 'YT / CUSTOM REC',
     title: 'Recommendation settings',
     enabled: 'Enable custom recommendations',
     backendUrl: 'Backend URL',
     steeringNotice: 'Topic interests and detailed steering controls are coming next.',
+    auth: {
+      signIn: 'Sign in',
+      signedIn: 'Signed in',
+      signOut: 'Sign out',
+    },
   },
 } as const satisfies LocaleDictionary;

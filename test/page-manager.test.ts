@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExtractedYouTubePart } from '../client/extractor/types';
 import type { ExtensionViewState } from '../client/store/app-store';
 import { PageManager } from '../client/ui/pages/page-manager';
@@ -13,7 +13,6 @@ function extractedPart(
 function interactiveLayout(initial?: Partial<ExtensionViewState>) {
   let view: ExtensionViewState = {
     homeDrawer: null,
-    watchCommentsOpen: false,
     watchRecommendationSource: 'plainii',
     ...initial,
   };
@@ -40,7 +39,6 @@ describe('PageManager', () => {
     const pages = new PageManager({
       getViewState: () => ({
         homeDrawer: null,
-        watchCommentsOpen: false,
         watchRecommendationSource: 'plainii',
       }),
       onViewStateChange: () => undefined,
@@ -158,6 +156,7 @@ describe('PageManager', () => {
   });
 
   it('defaults to Plainii and switches the original recommendations by node identity', () => {
+    vi.useFakeTimers();
     document.body.innerHTML = '<aside><div id="related"></div></aside>';
     const related = document.querySelector<HTMLElement>('#related')!;
     const { pages, getView } = interactiveLayout();
@@ -177,6 +176,7 @@ describe('PageManager', () => {
     expect(switcher.textContent).toContain('Plainii');
 
     switcher.click();
+    vi.advanceTimersByTime(90);
 
     expect(getView().watchRecommendationSource).toBe('youtube');
     expect(mounted.nativeSlotElement.hidden).toBe(false);
@@ -185,19 +185,27 @@ describe('PageManager', () => {
     expect(switcher.dataset.ycrState).toBe('youtube');
     expect(switcher.getAttribute('aria-checked')).toBe('false');
     expect(switcher.textContent).toContain('YouTube');
+    vi.useRealTimers();
   });
 
-  it('opens the original comments as a dropdown', () => {
-    document.body.innerHTML = '<main><ytd-comments id="comments"></ytd-comments></main>';
+  it('leaves extracted comments untouched on the video page', () => {
+    document.body.innerHTML = `
+      <aside><div id="related"></div></aside>
+      <main><ytd-comments id="comments"></ytd-comments></main>
+    `;
+    const related = document.querySelector<HTMLElement>('#related')!;
     const comments = document.querySelector<HTMLElement>('#comments')!;
-    const { pages, getView } = interactiveLayout();
+    const { pages } = interactiveLayout();
 
-    pages.reconcile({ watchComments: extractedPart('watchComments', comments) });
-    const mounted = pages.getMountedParts()[0]!;
-    document.querySelector<HTMLButtonElement>('[data-plainii-comments-trigger]')!.click();
+    pages.reconcile({
+      watchRecommendations: extractedPart('watchRecommendations', related),
+      watchComments: extractedPart('watchComments', comments),
+    });
 
-    expect(getView().watchCommentsOpen).toBe(true);
-    expect(mounted.nativeSlotElement.hidden).toBe(false);
-    expect(mounted.nativeSlotElement.firstElementChild).toBe(comments);
+    expect(pages.getMountedParts().map((part) => part.key)).toEqual([
+      'watchRecommendations',
+    ]);
+    expect(comments.parentElement?.tagName).toBe('MAIN');
+    expect(document.querySelector('[data-plainii-comments-trigger]')).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Show, SignInButton, SignOutButton, UserButton } from '@clerk/chrome-extension';
 import { appStore, type ExtensionSettings } from '../../client/store/app-store';
 import { locale } from '../../client/ui/assets/locales/_index';
 
@@ -20,6 +21,21 @@ export function PopupApp() {
     <main>
       <div className="brand">{locale.popup.brand}</div>
       <h1>{locale.popup.title}</h1>
+
+      <section className="auth-row">
+        <Show when="signed-out">
+          <SignInButton mode="modal">
+            <button type="button">{locale.popup.auth.signIn}</button>
+          </SignInButton>
+        </Show>
+        <Show when="signed-in">
+          <span>{locale.popup.auth.signedIn}</span>
+          <UserButton />
+          <SignOutButton>
+            <button type="button">{locale.popup.auth.signOut}</button>
+          </SignOutButton>
+        </Show>
+      </section>
 
       <label className="toggle-row">
         <span>{locale.popup.enabled}</span>

@@ -16,18 +16,9 @@ export const ko = {
       title: '추천 영상 슬롯',
       description: 'Plainii 추천 영상이 이 영역에 배치됩니다.',
     },
-    watchComments: {
-      eyebrow: 'COMMENTS',
-      title: '댓글 슬롯',
-      description: 'Plainii 댓글 UI가 이 영역에 배치됩니다.',
-    },
     home: {
       recommendations: 'YouTube 추천 영상',
       shorts: 'YouTube Shorts',
-    },
-    comments: {
-      open: 'YouTube 원래 댓글 보기',
-      close: 'YouTube 원래 댓글 닫기',
     },
   },
   recommendationSource: {
@@ -37,10 +28,16 @@ export const ko = {
   },
   popup: {
     loading: '설정을 불러오는 중…',
+    missingClerkConfiguration: 'Clerk 설정이 없습니다. .env.example을 .env로 복사하세요.',
     brand: 'YT / CUSTOM REC',
     title: '추천 알고리즘 설정',
     enabled: '맞춤 추천 사용',
     backendUrl: '백엔드 URL',
     steeringNotice: '관심 주제와 세부 steering 도구는 다음 단계에서 연결합니다.',
+    auth: {
+      signIn: '로그인',
+      signedIn: '로그인됨',
+      signOut: '로그아웃',
+    },
   },
 } as const satisfies LocaleDictionary;

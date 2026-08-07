@@ -41,6 +41,22 @@ label {
   justify-content: space-between;
 }
 
+.auth-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+button {
+  border: 1px solid var(--plainii-color-grey-2);
+  border-radius: 6px;
+  padding: 7px 9px;
+  background: var(--plainii-color-grey-1);
+  color: inherit;
+  cursor: pointer;
+}
+
 .url-input {
   box-sizing: border-box;
   width: 100%;

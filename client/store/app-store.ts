@@ -15,7 +15,6 @@ export type HomeDrawer = 'recommendations' | 'shorts' | null;
 
 export interface ExtensionViewState {
   homeDrawer: HomeDrawer;
-  watchCommentsOpen: boolean;
   watchRecommendationSource: RecommendationSource;
 }
 
@@ -31,7 +30,7 @@ type Listener = (state: Readonly<AppState>) => void;
 const defaultSettings: ExtensionSettings = {
   enabled: true,
   mode: 'balanced',
-  apiBaseUrl: import.meta.env.WXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3210',
+  apiBaseUrl: import.meta.env.WXT_PUBLIC_CONVEX_URL ?? '',
 };
 
 const emptyExtraction: YouTubeExtraction = {
@@ -42,7 +41,6 @@ const emptyExtraction: YouTubeExtraction = {
 
 const defaultView: ExtensionViewState = {
   homeDrawer: null,
-  watchCommentsOpen: false,
   watchRecommendationSource: 'plainii',
 };
 
@@ -75,7 +73,6 @@ class AppStore {
             view: {
               ...this.state.view,
               homeDrawer: null,
-              watchCommentsOpen: false,
             },
           }
         : {}),

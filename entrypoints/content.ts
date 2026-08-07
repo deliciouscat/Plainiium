@@ -1,3 +1,10 @@
+import { BehaviorEventBuffer } from '../client/behavior/behavior-event-buffer';
+import { BehaviorSession } from '../client/behavior/behavior-session';
+import { YouTubeBehaviorObserver } from '../client/behavior/youtube-behavior-observer';
+import type {
+  BackgroundMessage,
+  BackgroundResponse,
+} from '../client/background/messages';
 import { YouTubeDomExtractor } from '../client/extractor/youtube-dom-extractor';
 import { YouTubeNavigationObserver } from '../client/extractor/youtube-navigation-observer';
 import { appStore } from '../client/store/app-store';
@@ -24,6 +31,25 @@ export default defineContentScript({
     const unsubscribeStore = appStore.subscribe((state) => {
       pages.applyViewState(state.view);
     });
+    const behaviorObserver = new YouTubeBehaviorObserver({
+      // Collector 구현이 준비되면 이 배열에 주입합니다.
+      collectors: [],
+      session: new BehaviorSession(),
+      buffer: new BehaviorEventBuffer({
+        send: async (events) => {
+          const message = {
+            type: 'INGEST_BEHAVIOR_EVENTS',
+            payload: { events: [...events] },
+          } satisfies BackgroundMessage;
+          const response = (await browser.runtime.sendMessage(message)) as BackgroundResponse;
+          if (!response.ok) throw new Error(response.error);
+        },
+        onError: (error) => console.warn('[Plainii behavior]', error),
+      }),
+      document,
+      getLocation: () => location,
+      isEnabled: () => appStore.getState().settings.enabled,
+    });
 
     const reconcile = () => {
       if (!appStore.getState().settings.enabled) {
@@ -35,6 +61,7 @@ export default defineContentScript({
       const extraction = extractor.extract();
       appStore.setExtraction(extraction);
       pages.reconcile(extraction.parts);
+      behaviorObserver.reconcile(extraction);
     };
 
     const observer = new YouTubeNavigationObserver(reconcile);
@@ -48,6 +75,7 @@ export default defineContentScript({
     };
 
     browser.storage.onChanged.addListener(syncSettings);
+    behaviorObserver.start();
     observer.start();
 
     ctx.onInvalidated(() => {
@@ -56,6 +84,9 @@ export default defineContentScript({
       pages.restoreAll();
       appStore.clearExtraction();
       unsubscribeStore();
+      void behaviorObserver.stop().catch((error: unknown) => {
+        console.warn('[Plainii behavior]', error);
+      });
     });
   },
 });

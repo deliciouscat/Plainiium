@@ -9,13 +9,19 @@
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
+    "backend:dev": "convex dev",
+    "backend:deploy": "convex deploy",
+    "backend:sync-env": "node --env-file=.env scripts/sync-convex-env.mjs",
+    "backend:setup": "pnpm backend:sync-env && pnpm exec convex dev --once",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@clerk/chrome-extension": "^3.1.65",
     "@wxt-dev/module-react": "latest",
+    "convex": "^1.43.0",
     "react": "latest",
     "react-dom": "latest"
   },

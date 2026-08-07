@@ -14,8 +14,8 @@ export interface Recommendation {
   reason?: string;
 }
 
-export interface RecommendationRequest {
+export type RecommendationRequest = {
   currentVideoId: string;
   mode: SteeringMode;
   interests: Interest[];
-}
+};

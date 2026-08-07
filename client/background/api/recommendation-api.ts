@@ -1,26 +1,31 @@
+import { ConvexHttpClient } from 'convex/browser';
+import { makeFunctionReference } from 'convex/server';
 import type {
   Recommendation,
   RecommendationRequest,
 } from '../../domain/recommendation';
 
+const getRecommendationsAction = makeFunctionReference<
+  'action',
+  RecommendationRequest,
+  Recommendation[]
+>('recommendations:getForContext');
+
 export class RecommendationApi {
-  constructor(private readonly baseUrl: string) {}
+  constructor(
+    private readonly convexUrl: string,
+    private readonly getToken: () => Promise<string>,
+  ) {}
 
   async getRecommendations(
     request: RecommendationRequest,
     signal?: AbortSignal,
   ): Promise<Recommendation[]> {
-    const response = await fetch(`${this.baseUrl}/api/recommendations`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(request),
-      ...(signal ? { signal } : {}),
+    const token = await this.getToken();
+    const client = new ConvexHttpClient(this.convexUrl, {
+      auth: token,
+      fetch: (input, init) => fetch(input, { ...init, ...(signal ? { signal } : {}) }),
     });
-
-    if (!response.ok) {
-      throw new Error(`Recommendation API failed: ${response.status}`);
-    }
-
-    return (await response.json()) as Recommendation[];
+    return await client.action(getRecommendationsAction, request);
   }
 }

@@ -18,7 +18,7 @@ export class PageManager {
 
   reconcile(parts: ExtractedYouTubeParts): void {
     const homeFeed = parts.homeFeed;
-    const hasVideoParts = Boolean(parts.watchRecommendations || parts.watchComments);
+    const hasVideoParts = Boolean(parts.watchRecommendations);
 
     if (homeFeed) {
       this.videoPage?.destroy();

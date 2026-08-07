@@ -14,18 +14,9 @@ export interface LocaleDictionary {
       title: string;
       description: string;
     };
-    watchComments: {
-      eyebrow: string;
-      title: string;
-      description: string;
-    };
     home: {
       recommendations: string;
       shorts: string;
-    };
-    comments: {
-      open: string;
-      close: string;
     };
   };
   recommendationSource: {
@@ -35,10 +26,16 @@ export interface LocaleDictionary {
   };
   popup: {
     loading: string;
+    missingClerkConfiguration: string;
     brand: string;
     title: string;
     enabled: string;
     backendUrl: string;
     steeringNotice: string;
+    auth: {
+      signIn: string;
+      signedIn: string;
+      signOut: string;
+    };
   };
 }

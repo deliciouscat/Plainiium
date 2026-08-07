@@ -12,6 +12,7 @@ describe('RecommendationSourceToggle', () => {
   });
 
   it('requests the opposite source without owning application state', () => {
+    vi.useFakeTimers();
     const onChange = vi.fn();
     const toggle = new RecommendationSourceToggle({ value: 'plainii', onChange });
 
@@ -19,8 +20,10 @@ describe('RecommendationSourceToggle', () => {
     expect(onChange).toHaveBeenCalledWith('youtube');
 
     toggle.setValue('youtube');
+    vi.advanceTimersByTime(90);
     expect(toggle.element.dataset.ycrState).toBe('youtube');
     expect(toggle.element.getAttribute('aria-checked')).toBe('false');
     expect(toggle.element.textContent).toContain('YouTube');
+    vi.useRealTimers();
   });
 });

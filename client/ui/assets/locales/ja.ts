@@ -16,18 +16,9 @@ export const ja = {
       title: 'おすすめ動画枠',
       description: 'Plainiiのおすすめ動画がここに表示されます。',
     },
-    watchComments: {
-      eyebrow: 'コメント',
-      title: 'コメント枠',
-      description: 'PlainiiのコメントUIがここに表示されます。',
-    },
     home: {
       recommendations: 'YouTubeのおすすめ',
       shorts: 'YouTube Shorts',
-    },
-    comments: {
-      open: 'YouTubeの元のコメントを表示',
-      close: 'YouTubeの元のコメントを閉じる',
     },
   },
   recommendationSource: {
@@ -37,10 +28,16 @@ export const ja = {
   },
   popup: {
     loading: '設定を読み込んでいます…',
+    missingClerkConfiguration: 'Clerkの設定がありません。.env.exampleを.envにコピーしてください。',
     brand: 'YT / CUSTOM REC',
     title: 'おすすめアルゴリズム設定',
     enabled: 'カスタムおすすめを使用',
     backendUrl: 'バックエンドURL',
     steeringNotice: '興味のあるトピックと詳細な調整機能は次の段階で追加します。',
+    auth: {
+      signIn: 'ログイン',
+      signedIn: 'ログイン中',
+      signOut: 'ログアウト',
+    },
   },
 } as const satisfies LocaleDictionary;

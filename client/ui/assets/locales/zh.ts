@@ -16,18 +16,9 @@ export const zh = {
       title: '推荐视频区域',
       description: 'Plainii 推荐视频将在此显示。',
     },
-    watchComments: {
-      eyebrow: '评论',
-      title: '评论区域',
-      description: 'Plainii 评论界面将在此显示。',
-    },
     home: {
       recommendations: 'YouTube 推荐视频',
       shorts: 'YouTube Shorts',
-    },
-    comments: {
-      open: '显示 YouTube 原始评论',
-      close: '收起 YouTube 原始评论',
     },
   },
   recommendationSource: {
@@ -37,10 +28,16 @@ export const zh = {
   },
   popup: {
     loading: '正在加载设置…',
+    missingClerkConfiguration: '缺少 Clerk 配置。请将 .env.example 复制为 .env。',
     brand: 'YT / CUSTOM REC',
     title: '推荐算法设置',
     enabled: '启用自定义推荐',
     backendUrl: '后端 URL',
     steeringNotice: '兴趣主题和详细调节工具将在下一阶段提供。',
+    auth: {
+      signIn: '登录',
+      signedIn: '已登录',
+      signOut: '退出登录',
+    },
   },
 } as const satisfies LocaleDictionary;
