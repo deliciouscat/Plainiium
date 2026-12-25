@@ -1,8 +1,12 @@
 :root {
   --plainii-color-background: #151515;
   --plainii-color-signature-main: #e81639;
-  --plainii-color-signature-bright: #ff5f57;
+  --plainii-color-signature-bright: #ff576a;
   --plainii-color-signature-dark: #800d33;
+  --plainii-color-edge-highlight: #ffe2e4;
+  --plainii-color-edge-halo: color-mix(in srgb, var(--plainii-color-edge-highlight) 36%, transparent);
+  --plainii-color-edge-red: color-mix(in srgb, var(--plainii-color-signature-main) 58%, transparent);
+  --plainii-color-edge-glow: color-mix(in srgb, var(--plainii-color-signature-main) 34%, transparent);
   --plainii-color-grey-1: #181818;
   --plainii-color-grey-2: #3f3f3f;
   --plainii-color-grey-3: #aaaaaa;

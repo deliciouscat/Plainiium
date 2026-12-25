@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { RecommendationSourceToggle } from '../client/ui/elements/toggle/recommendation-source-toggle';
+import { RecommendationSourceToggle } from '../client/ui/components/recommendations/source-toggle';
 
 describe('RecommendationSourceToggle', () => {
   it('defaults to Plainii and exposes switch semantics', () => {

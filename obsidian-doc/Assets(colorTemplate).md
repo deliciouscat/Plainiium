@@ -9,7 +9,7 @@ root
     signature
       red
         main: #e81639
-        bright: #ff5f57
+        bright: #ff576a
         dark: #800d33
     grey
       lv1: #181818
@@ -30,7 +30,7 @@ root
 | --- | --- | --- |
 | App background | `--plainii-color-background` | `#151515` |
 | Signature red | `--plainii-color-signature-main` | `#e81639` |
-| Signature highlight | `--plainii-color-signature-bright` | `#ff5f57` |
+| Signature highlight | `--plainii-color-signature-bright` | `#ff576a` |
 | Signature dark | `--plainii-color-signature-dark` | `#800d33` |
 | Grey 1 — dark surface | `--plainii-color-grey-1` | `#181818` |
 | Grey 2 — elevated / border | `--plainii-color-grey-2` | `#3f3f3f` |

@@ -1,46 +1,9 @@
 # Backend template
 
-Plainiium은 Clerk와 Convex를 포함한 제품 플랫폼을 제공한다. 추천 시스템 개발자는 `contracts/recommendation.ts`의 계약을 구현한 HTTP 서비스만 만들면 된다.
+## Semantic Indexing
 
-## Configuration
+1. 기존 Clerk 및 Convex 설정을 완료하고 Convex 환경 변수 `OPENROUTER_API_KEY`를 설정한다. 로컬에서는 `.env`에 이 값을 넣고 `pnpm backend:setup`으로 동기화할 수 있다. 키에 `WXT_PUBLIC_` 접두사를 붙이지 않는다.
+2. Python 실행 도구 `uv`를 설치한다. `pnpm prompts`가 `backend/prompts/timeline.jinja2`를 네 언어로 렌더링한다. backend:dev, backend:setup, backend:deploy 실행 시에도 자동 생성한다. 개발 서버가 실행 중이면 템플릿 수정 후 `pnpm prompts`를 다시 실행한다.
+3. 배포 후 확장 프로그램을 다시 로드하고 로그인한다. 영상 페이지에서 출력 언어를 선택하고 생성 버튼을 누른다. 자막을 읽지 못하면 YouTube 스크립트를 열고 다시 시도한다.
 
-```sh
-cp .env.example .env
-```
-
-`.env`만 수정한다.
-
-- `WXT_PUBLIC_CLERK_PUBLISHABLE_KEY`: Clerk Chrome Extension publishable key
-- `WXT_PUBLIC_CLERK_FRONTEND_API`, `CLERK_JWT_ISSUER_DOMAIN`: Clerk의 Convex integration issuer domain
-- `WXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOYMENT`: Convex deployment 정보
-- `RECOMMENDATION_PROVIDER_URL`, `RECOMMENDATION_PROVIDER_API_KEY`: 추천 제공자 endpoint와 Convex 전용 shared secret
-
-처음 한 번은 Clerk Dashboard에서 Convex integration을 활성화하고, `pnpm exec convex dev --once`로 Convex deployment를 생성해야 한다. 이는 계정·배포 리소스를 만드는 절차이며 소스 코드를 수정하지 않는다.
-
-```sh
-pnpm backend:setup
-pnpm dev
-```
-
-`backend:setup`은 `.env`의 서버 전용 값을 Convex deployment에 동기화한 뒤 함수를 배포한다.
-
-## Runtime boundary
-
-```text
-Extension ── Clerk session JWT ──> Convex ── provider key ──> Recommendation service
-```
-
-- extension은 Clerk publishable key와 Convex URL만 받는다.
-- Convex는 Clerk `convex` JWT를 검증하고 사용자 ID를 추천 서비스에 전달한다.
-- 추천 서비스의 key는 Convex 환경 변수로만 보관한다.
-- `Cloud Run`과 `Runpod`은 추천 제공자의 구현 선택이며, extension에서 직접 접근하지 않는다.
-
-## Contract
-
-타입 정의는 [contracts/recommendation.ts](./contracts/recommendation.ts)에 있다. 추천 서비스는 다음과 같이 동작한다.
-
-1. `POST /recommendations` 요청의 `Authorization: Bearer <provider key>`를 검증한다.
-2. `user.clerkUserId`와 `context`를 입력으로 추천을 계산한다.
-3. 추천 배열을 반환한다. 각 항목에는 `videoId`, `title`, `channelTitle`, `thumbnailUrl`가 필요하다.
-
-이 분리를 통해 추천 구현체는 Knowledge Tracing, Cloud Run agent, Runpod GPU 중 무엇을 사용하든 Plainiium의 로그인·클라이언트 코드에 영향을 주지 않는다.
+인증된 Convex action이 자막 ID와 텍스트를 `backend/model.config.ts`의 `modelConfig.semanticIndexing`에 지정한 OpenRouter 모델로 보낸다. 설정 변경 후 Convex에 다시 배포한다. 모델을 바꿔도 기존 인덱스를 유지하며, 재생성 버튼을 눌러야 새 모델의 결과로 교체된다. 한 요청의 상한은 400개 구간 또는 12,000자다. 긴 영상은 여러 번 호출하므로 비용이 추가된다. 인증된 확장 프로그램은 timelines:latest로 저장된 결과를 조회하고, 생성 버튼을 누르면 timelines:start로 서버 작업을 예약한다. 공개 영상은 같은 언어·분석 버전일 때 다른 계정도 결과를 재사용한다. 그 외에는 계정별로 분리한다. 구버전 /timeline 요청은 이 캐시를 사용하지 않는다.

@@ -9,6 +9,27 @@ export interface LocaleDictionary {
       title: string;
       description: string;
     };
+    semanticIndexing: {
+      scrollToCurrent: string;
+      regenerate: string;
+      copy: string;
+      copied: string;
+      copyFailed: string;
+      eyebrow: string;
+      title: string;
+      language: string;
+      generate: string;
+      loading: string;
+      retry: string;
+      noTranscript: string;
+      missing: string;
+      failed: string;
+      auth: string;
+      loginFailed: string;
+      configuration: string;
+      empty: string;
+      description: string;
+    };
     watchRecommendations: {
       eyebrow: string;
       title: string;

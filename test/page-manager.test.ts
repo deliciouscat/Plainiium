@@ -1,3 +1,4 @@
+import { YouTubeDomExtractor } from '../client/extractor/youtube-dom-extractor';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExtractedYouTubePart } from '../client/extractor/types';
 import type { ExtensionViewState } from '../client/store/app-store';
@@ -44,7 +45,7 @@ describe('PageManager', () => {
       onViewStateChange: () => undefined,
     });
 
-    pages.reconcile({ homeFeed: extractedPart('homeFeed', feed) });
+    pages.reconcile({ page: 'home', parts: { homeFeed: extractedPart('homeFeed', feed) } });
 
     const mounted = pages.getMountedParts()[0]!;
     expect(mounted.sourceElement).toBe(feed);
@@ -60,8 +61,8 @@ describe('PageManager', () => {
     const { pages } = interactiveLayout();
     const part = extractedPart('homeFeed', feed);
 
-    pages.reconcile({ homeFeed: part });
-    pages.reconcile({ homeFeed: part });
+    pages.reconcile({ page: 'home', parts: { homeFeed: part } });
+    pages.reconcile({ page: 'home', parts: { homeFeed: part } });
 
     expect(pages.getMountedParts()).toHaveLength(1);
     expect(document.querySelectorAll('[data-ycr-frame]')).toHaveLength(1);
@@ -74,7 +75,7 @@ describe('PageManager', () => {
     const feed = document.querySelector<HTMLElement>('#feed')!;
     const { pages } = interactiveLayout();
 
-    pages.reconcile({ homeFeed: extractedPart('homeFeed', feed) });
+    pages.reconcile({ page: 'home', parts: { homeFeed: extractedPart('homeFeed', feed) } });
     pages.restoreAll();
 
     const childIds = [...document.querySelector('main')!.children].map((node) => node.id);
@@ -91,9 +92,13 @@ describe('PageManager', () => {
     const related = document.querySelector<HTMLElement>('#related')!;
     const { pages } = interactiveLayout();
 
-    pages.reconcile({ homeFeed: extractedPart('homeFeed', feed) });
+    pages.reconcile({ page: 'home', parts: { homeFeed: extractedPart('homeFeed', feed) } });
     pages.reconcile({
-      watchRecommendations: extractedPart('watchRecommendations', related),
+      page: 'watch',
+      secondaryHost: related.parentElement!,
+      parts: {
+        watchRecommendations: extractedPart('watchRecommendations', related),
+      },
     });
 
     expect(feed.parentElement?.tagName).toBe('MAIN');
@@ -121,9 +126,12 @@ describe('PageManager', () => {
     const { pages, getView } = interactiveLayout();
 
     pages.reconcile({
-      homeFeed: {
-        ...extractedPart('homeFeed', feed),
-        groups: { recommendations, shorts },
+      page: 'home',
+      parts: {
+        homeFeed: {
+          ...extractedPart('homeFeed', feed),
+          groups: { recommendations, shorts },
+        },
       },
     });
 
@@ -162,7 +170,11 @@ describe('PageManager', () => {
     const { pages, getView } = interactiveLayout();
 
     pages.reconcile({
-      watchRecommendations: extractedPart('watchRecommendations', related),
+      page: 'watch',
+      secondaryHost: related.parentElement!,
+      parts: {
+        watchRecommendations: extractedPart('watchRecommendations', related),
+      },
     });
     const mounted = pages.getMountedParts()[0]!;
 
@@ -175,7 +187,9 @@ describe('PageManager', () => {
     expect(switcher.getAttribute('aria-checked')).toBe('true');
     expect(switcher.textContent).toContain('Plainii');
 
+    const panel = document.querySelector('[data-plainii-video-part="semanticIndexing"]')!;
     switcher.click();
+    expect(panel.isConnected).toBe(true);
     vi.advanceTimersByTime(90);
 
     expect(getView().watchRecommendationSource).toBe('youtube');
@@ -198,8 +212,12 @@ describe('PageManager', () => {
     const { pages } = interactiveLayout();
 
     pages.reconcile({
-      watchRecommendations: extractedPart('watchRecommendations', related),
-      watchComments: extractedPart('watchComments', comments),
+      page: 'watch',
+      secondaryHost: related.parentElement!,
+      parts: {
+        watchRecommendations: extractedPart('watchRecommendations', related),
+        watchComments: extractedPart('watchComments', comments),
+      },
     });
 
     expect(pages.getMountedParts().map((part) => part.key)).toEqual([
@@ -207,5 +225,45 @@ describe('PageManager', () => {
     ]);
     expect(comments.parentElement?.tagName).toBe('MAIN');
     expect(document.querySelector('[data-plainii-comments-trigger]')).toBeNull();
+  });
+
+  it('mounts both slots before recommendations arrive and restores the original layout', () => {
+    document.body.innerHTML = `
+      <ytd-watch-flexy>
+        <div id="primary"><video></video><ytd-comments id="comments"></ytd-comments></div>
+        <div id="secondary"><div id="secondary-inner"></div></div>
+      </ytd-watch-flexy>`;
+    const extractor = new YouTubeDomExtractor();
+    const { pages } = interactiveLayout();
+    const sync = () => pages.reconcile(extractor.extract(document, {
+      pathname: '/watch', href: 'https://www.youtube.com/watch?v=a',
+    }));
+    const host = document.querySelector('#secondary-inner')!;
+    const primary = document.querySelector('#primary')!;
+    const original = [...primary.children];
+    sync();
+    const stack = host.firstElementChild!;
+    expect([...stack.children].map(el => el.getAttribute('data-plainii-video-part')))
+      .toEqual(['semanticIndexing', 'watchRecommendations']);
+    const panel = stack.firstElementChild!;
+    expect(panel.textContent).toContain('SEMANTIC INDEXING');
+    const related = document.createElement('div');
+    related.id = 'related';
+    const other = document.createElement('div');
+    host.append(related, other);
+    sync();
+    sync();
+    expect(stack.firstElementChild).toBe(panel);
+    expect(pages.getMountedParts()[0]?.sourceElement).toBe(related);
+    expect([...primary.children]).toEqual(original);
+    const replacement = document.createElement('div');
+    replacement.id = 'secondary-inner';
+    host.replaceWith(replacement);
+    sync();
+    expect(replacement.firstElementChild).toBe(stack);
+    expect([...host.children]).toEqual([related, other]);
+    expect(document.querySelectorAll('[data-plainii-video-stack]')).toHaveLength(1);
+    pages.reconcile({ page: 'unsupported', parts: {} });
+    expect(replacement.children).toHaveLength(0);
   });
 });

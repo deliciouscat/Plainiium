@@ -1,26 +1,24 @@
-import type { RecommendationSource } from '../../../domain/recommendation';
-import { locale } from '../../assets/locales/_index';
-
-export interface RecommendationSourceToggleOptions {
-  value?: RecommendationSource;
-  onChange: (value: RecommendationSource) => void;
+export interface ToggleOptions {
+  value: boolean;
+  labels: { on: string; off: string };
+  ariaLabel: (label: string) => string;
+  onChange: (value: boolean) => void;
 }
 
-/** YouTube 원본 추천과 Plainii 추천을 전환하는 중앙 toggle 요소. */
-export class RecommendationSourceToggle {
+export class Toggle {
   readonly element: HTMLButtonElement;
-  private value: RecommendationSource;
+  private value: boolean;
   private hasRendered = false;
   private labelFadeTimer: number | null = null;
 
-  constructor(private readonly options: RecommendationSourceToggleOptions) {
-    this.value = options.value ?? 'plainii';
+  constructor(private readonly options: ToggleOptions) {
+    this.value = options.value;
     this.element = this.createElement();
     this.element.addEventListener('click', this.handleClick);
     this.render();
   }
 
-  setValue(value: RecommendationSource): void {
+  setValue(value: boolean): void {
     if (this.value === value) return;
     this.value = value;
     this.render();
@@ -34,8 +32,7 @@ export class RecommendationSourceToggle {
   private createElement(): HTMLButtonElement {
     const switcher = document.createElement('button');
     switcher.type = 'button';
-    switcher.dataset.ycrSourceSwitch = '';
-    switcher.dataset.plainiiElement = 'recommendation-source-toggle';
+    switcher.dataset.plainiiElement = 'toggle';
     switcher.setAttribute('role', 'switch');
 
     const thumb = document.createElement('span');
@@ -49,18 +46,14 @@ export class RecommendationSourceToggle {
   }
 
   private render(): void {
-    const customEnabled = this.value === 'plainii';
-    const label = customEnabled
-      ? locale.recommendationSource.plainii
-      : locale.recommendationSource.youtube;
+    const label = this.value ? this.options.labels.on : this.options.labels.off;
     const labelEl = this.element.querySelector<HTMLElement>('[data-ycr-switch-label]')!;
     const shouldFadeLabel = this.hasRendered && labelEl.textContent !== label;
 
-    this.element.dataset.ycrState = this.value;
-    this.element.setAttribute('aria-checked', String(customEnabled));
+    this.element.setAttribute('aria-checked', String(this.value));
     this.element.setAttribute(
       'aria-label',
-      locale.recommendationSource.ariaLabel(label),
+      this.options.ariaLabel(label),
     );
 
     if (!shouldFadeLabel) {
@@ -88,7 +81,6 @@ export class RecommendationSourceToggle {
   }
 
   private readonly handleClick = (): void => {
-    const next = this.value === 'plainii' ? 'youtube' : 'plainii';
-    this.options.onChange(next);
+    this.options.onChange(!this.value);
   };
 }

@@ -1,0 +1,201 @@
+@import '../../elements/direction-button/direction-button.css';
+@import '../../elements/copy-button/copy-button.css';
+@import '../../assets/colors.css';
+
+[data-plainii-timeline] {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  font: 14px/1.5 Roboto, Arial, sans-serif;
+}
+
+[data-plainii-timeline] > header {
+  z-index: 1;
+  box-shadow:
+    0 2px 4px -1px var(--plainii-color-shadow-strong),
+    0 7px 12px -4px var(--plainii-color-shadow-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+
+[data-plainii-timeline] select {
+  font-size: 12px;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px;
+  color: inherit;
+  background: var(--yt-spec-badge-chip-background, var(--plainii-color-grey-2));
+  cursor: pointer;
+}
+[data-plainii-timeline] option {
+  color: var(--plainii-color-grey-4);
+  background: var(--plainii-color-grey-2);
+}
+
+[data-plainii-timeline] > div {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+}
+
+[data-plainii-timeline] > div > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: 100%;
+  padding: 0 14px;
+}
+
+[data-plainii-timeline] [data-timeline-login] {
+  background: var(--yt-spec-10-percent-layer, var(--plainii-color-shadow-soft));
+  border-radius: 6px;
+}
+
+[data-timeline-login] > section {
+  box-sizing: border-box;
+  width: min(100%, 300px);
+  padding: 24px 16px;
+  background: var(--yt-spec-raised-background, var(--plainii-color-grey-1));
+  border-radius: 8px;
+  box-shadow: 0 4px 16px var(--plainii-color-shadow-soft);
+}
+
+[data-plainii-timeline] p {
+  margin: 8px 0 18px;
+  font-size: 13px;
+  color: var(--yt-spec-text-secondary, var(--plainii-color-grey-3));
+}
+
+[data-plainii-timeline] > div button {
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 16px;
+  background: var(--plainii-color-signature-main);
+  color: var(--plainii-color-grey-4);
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-plainii-timeline] button[data-ms] {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: start;
+  padding: 7px 8px;
+  color: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+
+[data-plainii-timeline] button[data-ms] > span:first-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--yt-spec-call-to-action, var(--plainii-color-signature-bright));
+}
+
+[data-plainii-timeline] button[data-ms]:hover:not([data-active]) {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+[data-plainii-timeline] button[data-active] {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+[data-plainii-timeline] > footer {
+  z-index: 1;
+  box-shadow:
+    0 -2px 4px -1px var(--plainii-color-shadow-strong),
+    0 -7px 12px -4px var(--plainii-color-shadow-soft);
+  padding: 4px 8px;
+}
+
+[data-plainii-timeline][aria-busy] > header strong::after {
+  content: ' …';
+  color: var(--plainii-color-signature-bright);
+}
+
+[data-plainii-timeline] > :is(header, footer) {
+  --edge-motion: 320ms cubic-bezier(.22, .7, .25, 1);
+  transition: box-shadow var(--edge-motion);
+}
+
+[data-plainii-timeline] > header:has([data-direction]:enabled) {
+  box-shadow: 0 3px 7px -2px var(--plainii-color-edge-red), 0 11px 20px -5px var(--plainii-color-edge-glow);
+}
+
+[data-plainii-timeline] > footer:has([data-direction]:enabled) {
+  box-shadow: 0 -3px 7px -2px var(--plainii-color-edge-red), 0 -11px 20px -5px var(--plainii-color-edge-glow);
+}
+
+[data-plainii-timeline] > :is(header, footer)::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 44px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 64% 16px at 50% var(--glow-origin, 0%), var(--plainii-color-edge-halo), transparent),
+    radial-gradient(ellipse 38% 100% at 50% var(--glow-origin, 0%), var(--plainii-color-signature-main), var(--plainii-color-edge-red) 45%, transparent);
+  opacity: 0;
+  transform: scaleY(.25);
+  transform-origin: top;
+  transition: opacity var(--edge-motion), transform var(--edge-motion);
+}
+
+[data-plainii-timeline] > header::before,
+[data-plainii-timeline] [data-direction='up'] {
+  top: 100%;
+}
+
+[data-plainii-timeline] > footer::before,
+[data-plainii-timeline] [data-direction='down'] {
+  bottom: 100%;
+}
+
+[data-plainii-timeline] > footer::before {
+  --glow-origin: 100%;
+  transform-origin: bottom;
+}
+
+[data-plainii-timeline] > :is(header, footer):has([data-direction]:enabled)::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+[data-plainii-timeline] button[data-direction] {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  color: var(--plainii-color-edge-highlight);
+  background: transparent;
+  filter: drop-shadow(0 1px 2px var(--plainii-color-signature-dark));
+  transition: opacity var(--edge-motion);
+}
+
+[data-plainii-timeline] button[data-direction]:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-plainii-timeline] > :is(header, footer) {
+    --edge-motion: 0s;
+  }
+}
+
+[data-plainii-timeline] > footer:not([hidden]) {
+  display: flex;
+  gap: 4px;
+}

@@ -1,7 +1,14 @@
+import { job, sections, status } from './timelineContract';
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
 export default defineSchema({
+  videoTimelines: defineTable({
+    ...job, scopeKey: v.string(), cacheKey: v.string(), analysisVersion: v.string(),
+    transcriptHash: v.string(), status, sections, previousSections: v.optional(sections), attempt: v.number(),
+    previousHash: v.optional(v.string()), restoredFromHash: v.optional(v.string()),
+    createdAt: v.number(), updatedAt: v.number(),
+  }).index('by_video_updated', ['videoId', 'updatedAt']).index('by_scope', ['scopeKey']).index('by_cache', ['cacheKey']),
   users: defineTable({
     clerkUserId: v.string(),
     createdAt: v.number(),

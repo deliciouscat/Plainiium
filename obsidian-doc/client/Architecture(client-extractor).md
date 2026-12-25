@@ -71,6 +71,17 @@ DOM이 아직 lazy-render 중이면 발견되지 않은 part만 생략한 partia
 
 video player와 제목·채널·설명 영역은 extractor의 이동 대상이 아니다. 댓글은 UI가 현재 재배치하지 않더라도 behavior collector 등 다른 consumer가 사용할 수 있으므로 추출 계약에 유지한다.
 
+### Semantic Indexing 확장 설계
+
+[[Architecture(video-page)]]를 위해 watch snapshot에 다음 정보를 추가할 예정이다.
+
+- `videoId`는 URL의 `v` 값에서 읽는다. 값이 없으면 분석 요청을 보류한다.
+- `secondaryHost`는 오른쪽 열에 패널을 배치할 기준점이다. 추천 목록의 로딩 여부와 독립적으로 찾는다.
+- `playerElement`는 현재 주 플레이어를 가리키는 선택적 참조다. 이동 가능한 part 목록과 분리하고 [[Architecture(client-player)]]에 전달한다.
+- 클라이언트에서 자막을 얻는 구현을 채택하면 자막 트랙의 출처와 언어를 [[Architecture(transcript)]]의 입력 계약에 맞춰 전달한다.
+
+기존 `parts`는 그대로 유지한다. 영상 전환 직후 이전 플레이어가 남아 있을 수 있으므로 URL 변경만으로 재생 준비를 확정하지 않는다.
+
 ## 그 외 화면
 
 검색, Shorts 전용 화면, 채널 화면 등은 현재 `unsupported`이며 빈 `parts`를 반환한다.

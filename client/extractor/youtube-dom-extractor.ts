@@ -36,9 +36,16 @@ export class YouTubeDomExtractor implements YouTubeExtractor {
     location: Pick<Location, 'pathname' | 'href'> = window.location,
   ): YouTubeExtraction {
     const page = this.getPageKind(location.pathname);
+    const videoId = page === 'watch' ? new URL(location.href, document.baseURI).searchParams.get('v') : null;
+    const secondary = page === 'watch'
+      ? root.querySelector<HTMLElement>('ytd-watch-flexy:not([hidden]) #secondary')
+      : null;
+    const secondaryHost = secondary?.querySelector<HTMLElement>('#secondary-inner') ?? secondary;
 
     return {
       page,
+      ...(videoId ? { videoId } : {}),
+      ...(secondaryHost ? { secondaryHost } : {}),
       url: location.href,
       parts: this.extractForPage(page, root),
     };

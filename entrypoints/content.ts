@@ -1,3 +1,5 @@
+import '../client/ui/elements/glass-frame/glass-frame.css';
+import '../client/ui/components/recommendations/recommendations.css';
 import { BehaviorEventBuffer } from '../client/behavior/behavior-event-buffer';
 import { BehaviorSession } from '../client/behavior/behavior-session';
 import { YouTubeBehaviorObserver } from '../client/behavior/youtube-behavior-observer';
@@ -9,10 +11,11 @@ import { YouTubeDomExtractor } from '../client/extractor/youtube-dom-extractor';
 import { YouTubeNavigationObserver } from '../client/extractor/youtube-navigation-observer';
 import { appStore } from '../client/store/app-store';
 import { PageManager } from '../client/ui/pages/page-manager';
+import '../client/ui/components/timeline/timeline.css';
 import '../client/ui/elements/carousel/carousel.css';
 import '../client/ui/elements/dropUp/drop-up.css';
 import '../client/ui/elements/placeholder/placeholder.css';
-import '../client/ui/elements/toggle/recommendation-source-toggle.css';
+import '../client/ui/elements/toggle/toggle.css';
 import '../client/ui/pages/main-page/main-page.css';
 import '../client/ui/pages/video-page/video-page.css';
 
@@ -60,7 +63,7 @@ export default defineContentScript({
 
       const extraction = extractor.extract();
       appStore.setExtraction(extraction);
-      pages.reconcile(extraction.parts);
+      pages.reconcile(extraction);
       behaviorObserver.reconcile(extraction);
     };
 

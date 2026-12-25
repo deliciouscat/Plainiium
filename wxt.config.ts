@@ -8,8 +8,9 @@ export default defineConfig({
   manifest: {
     name: locale.extension.name,
     description: locale.extension.description,
-    permissions: ['cookies', 'storage'],
+    permissions: ['cookies', 'storage', 'scripting'],
     host_permissions: [
+      'https://www.youtube.com/*',
       'http://localhost/*',
       'https://*.convex.cloud/*',
       'https://*.convex.site/*',

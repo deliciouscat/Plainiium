@@ -1,7 +1,7 @@
-import type { ExtractedYouTubeParts } from '../../extractor/types';
+import type { YouTubeExtraction } from '../../extractor/types';
 import type { ExtensionViewState } from '../../store/app-store';
 import { MainPage } from './main-page/main-page';
-import type { MountedYouTubePart } from './types';
+import type { MountedYouTubePart } from '../components/types';
 import { VideoPage } from './video-page/video-page';
 
 export interface PageManagerOptions {
@@ -16,9 +16,8 @@ export class PageManager {
 
   constructor(private readonly options: PageManagerOptions) {}
 
-  reconcile(parts: ExtractedYouTubeParts): void {
-    const homeFeed = parts.homeFeed;
-    const hasVideoParts = Boolean(parts.watchRecommendations);
+  reconcile({ page, parts, secondaryHost, videoId }: Omit<YouTubeExtraction, 'url'>): void {
+    const homeFeed = page === 'home' && parts.homeFeed;
 
     if (homeFeed) {
       this.videoPage?.destroy();
@@ -37,9 +36,9 @@ export class PageManager {
     this.mainPage?.destroy();
     this.mainPage = null;
 
-    if (hasVideoParts) {
+    if (page === 'watch') {
       this.videoPage ??= new VideoPage(this.options);
-      this.videoPage.reconcile(parts);
+      this.videoPage.reconcile(secondaryHost, parts.watchRecommendations?.element, videoId);
     } else {
       this.videoPage?.destroy();
       this.videoPage = null;

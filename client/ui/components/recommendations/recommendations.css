@@ -1,0 +1,19 @@
+[data-plainii-video-part='watchRecommendations'] > [data-plainii-video-toolbar] {
+  display: flex;
+  justify-content: flex-start;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+[data-plainii-video-part='watchRecommendations'] > [data-plainii-element='placeholder'] {
+  min-height: min(72vh, 720px);
+  border: 0;
+  background: transparent;
+}
+[data-plainii-video-part='watchRecommendations'] > [data-plainii-native-slot] {
+  box-sizing: border-box;
+  padding: 0 12px 12px;
+}
+
+[data-plainii-video-part='watchRecommendations'] > [data-plainii-native-slot][hidden] {
+  display: none !important;
+}

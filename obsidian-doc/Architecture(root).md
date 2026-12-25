@@ -6,11 +6,11 @@
 
 [[Architecture(client)]]
 - 요소 추출기
-	- 영상 파트(custom UI의 지정된 파트에 남기기)
-	- 원래 유튜브 알고리즘 추천영상 파트(드롭다운으로 접을 수 있게)
-	- 댓글 파트(custom UI의 지정된 파트에 남기기)
+	- 영상 ID와 우측 열의 배치 기준점, 원본 추천·댓글 영역 탐색
 - UI 배치 모듈 (각 요소추출기로 추출한 것, 백엔드에서 수신받은 것 합쳐서 자체 UI로)
-	- 영상파트, 원래 추천영상 드롭다운, 댓글파트, ...
+	- [[Architecture(video-page)]]의 왼쪽 열에 YouTube 원본 영상·정보·댓글을 유지한다.
+	- 오른쪽 열에 Semantic Indexing 패널과 Plainii 추천 슬롯을 위에서 아래로 배치한다.
+	- [[Architecture(client-player)]]가 타임스탬프 선택을 영상 내 재생 위치 이동으로 연결한다.
 	- (핵심기능) 3rd party 추천 영상 전개
 	- 알고리즘 steering 도구(mode 선택, 관심주제 입력, 기존 주제 관심도 조절)
 - 데이터 Store
@@ -28,6 +28,13 @@
 - Python worker는 AI agent와 GPU 계산을 각각 Cloud Run, Runpod Serverless로 분리한다.
 - 추천은 단순 협업 필터링이 아니라, 사용자의 지식 상태와 맥락을 점진적으로 확장하는 Knowledge Tracing 기반 시스템이다.
 - `Plainiium` 공개 저장소는 Clerk + Convex 템플릿과 추천 서비스 계약을 포함한다. 추천 엔진은 별도 provider로 개발·교체한다.
+
+## 영상 분석
+
+[[Architecture(video-analysis)]]에서 영상별 분석 결과와 작업 상태를 관리한다.
+- [[Architecture(transcript)]]에서 시간 정보가 있는 자막을 정규화한다.
+- [[Architecture(timeline)]]에서 개별 명제와 근거 구간을 발화 순서대로 색인화한다.
+- 첫 산출물은 Timeline이다. 이후 Article, 자동 태깅, 추천, Knowledge Tracing에서 분석 결과를 재사용할 수 있다.
 
 [[Architecture(recommendation)]]
 

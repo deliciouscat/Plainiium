@@ -1,0 +1,31 @@
+button[data-plainii-element='direction-button'] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--plainii-color-signature-bright);
+  cursor: pointer;
+}
+
+button[data-plainii-element='direction-button']:hover {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+[data-plainii-element='direction-button'] svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-plainii-element='direction-button'][data-direction='down'] svg {
+  transform: rotate(180deg);
+}

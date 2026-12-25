@@ -22,6 +22,8 @@ export type ExtractedYouTubeParts = Partial<
 
 export interface YouTubeExtraction {
   page: YouTubePageKind;
+  secondaryHost?: HTMLElement;
+  videoId?: string;
   url: string;
   parts: ExtractedYouTubeParts;
 }
